@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <base target="_top">
+  <style>
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 13px;
+      margin: 0;
+      padding: 12px;
+      color: #1a1a1a;
+      background: #f8f9fa;
+    }
+    h1 {
+      font-size: 16px;
+      margin: 0 0 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #1a73e8;
+      color: #1a73e8;
+    }
+    section {
+      margin-bottom: 16px;
+    }
+    section h2 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5f6368;
+      margin: 0 0 8px 0;
+    }
+    button, .btn {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 6px;
+      border: none;
+      border-radius: 6px;
+      background: #fff;
+      color: #1a73e8;
+      text-align: left;
+      cursor: pointer;
+      font-size: 13px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+    button:hover, .btn:hover {
+      background: #e8f0fe;
+    }
+    button:active, .btn:active {
+      background: #d2e3fc;
+    }
+    .btn-aba {
+      background: #e8f0fe;
+      color: #1967d2;
+    }
+    .btn-aba:hover { background: #d2e3fc; }
+    .utilitarios button { color: #5f6368; }
+    .utilitarios button:hover { background: #e8eaed; }
+    #toast {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      padding: 10px;
+      background: #1a73e8;
+      color: #fff;
+      border-radius: 6px;
+      font-size: 12px;
+      display: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>Gerenciar Usuários</h1>
+  <p style="margin:0 0 12px 0; color:#5f6368; font-size:12px;">Tudo em um lugar. Escolha a aba e execute a ação.</p>
+
+  <section>
+    <h2>Consulta</h2>
+    <button type="button" data-aba="Consulta" data-acao="Consulta.buscarUsuariosPorNome">Buscar por NOME</button>
+    <button type="button" data-aba="Consulta" data-acao="Consulta.buscarUsuariosPorEmail">Buscar por E-MAIL</button>
+    <button type="button" data-aba="Consulta" data-acao="Consulta.reativarContasSuspensas">Reativar contas suspensas</button>
+  </section>
+
+  <section>
+    <h2>Criação (Acesso)</h2>
+    <button type="button" data-aba="Criação Acesso Usuários" data-acao="CriacaoAcesso.atualizarListas">Atualizar listas (OUs + Domínios)</button>
+    <button type="button" data-aba="Criação Acesso Usuários" data-acao="CriacaoAcesso.gerarEmails">Gerar e-mails</button>
+    <button type="button" data-aba="Criação Acesso Usuários" data-acao="CriacaoAcesso.criarUsuarios">Criar usuários</button>
+  </section>
+
+  <section>
+    <h2>Reset de Senha</h2>
+    <button type="button" data-aba="Reset de Senha" data-acao="Senha.resetarSenhas">Resetar senhas</button>
+  </section>
+
+  <section>
+    <h2>Grupos de e-mail</h2>
+    <button type="button" data-aba="grupos de e-mail" data-acao="Grupos.atualizarListaGrupos">Atualizar lista de grupos</button>
+    <button type="button" data-aba="grupos de e-mail" data-acao="Grupos.processar">Processar (Adicionar/Remover)</button>
+    <button type="button" data-acao="Grupos.criarGrupo">Criar grupo de e-mail</button>
+  </section>
+
+  <section>
+    <h2>Desativar / Reativar</h2>
+    <button type="button" data-aba="Desativação de E-mail" data-acao="Desativacao.desativarUsuarios">Desativar</button>
+    <button type="button" data-aba="Desativação de E-mail" data-acao="Desativacao.reativarUsuarios">Reativar</button>
+  </section>
+
+  <section>
+    <h2>Consulta Exclusão</h2>
+    <button type="button" data-aba="Consulta Exclusão" data-acao="consultarEmailsExcluidos">Consultar e-mails excluídos</button>
+    <button type="button" data-aba="Consulta Exclusão" data-acao="restaurarUsuariosExcluidos">Restaurar usuários listados</button>
+  </section>
+
+  <section class="utilitarios">
+    <h2>Utilitários</h2>
+    <button type="button" data-acao="Layout.aplicarTudo">Aplicar layout</button>
+    <button type="button" data-acao="Infra.setupInicial">Preparar estrutura</button>
+    <button type="button" data-acao="Limpeza.limparCampos">Limpar campos</button>
+    <button type="button" data-acao="Infra.removerAbasCriacao">Remover abas criação antigas</button>
+    <button type="button" data-acao="Diagnostico.executar">Diagnóstico de permissões/APIs</button>
+  </section>
+
+  <div id="toast"></div>
+
+  <script>
+    (function() {
+      function showToast(msg) {
+        var el = document.getElementById('toast');
+        el.textContent = msg || 'Feito.';
+        el.style.display = 'block';
+        setTimeout(function() { el.style.display = 'none'; }, 3500);
+      }
+
+      document.querySelectorAll('button[data-acao]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var aba = this.getAttribute('data-aba');
+          var acao = this.getAttribute('data-acao');
+          function run() {
+            google.script.run
+              .withSuccessFunction(function() { showToast('Ação concluída.'); })
+              .withFailureFunction(function(err) { showToast('Erro: ' + (err && err.message ? err.message : err)); })
+              .runAction(acao);
+          }
+          if (aba) {
+            google.script.run
+              .withSuccessFunction(run)
+              .withFailureFunction(showToast)
+              .irParaAba(aba);
+          } else {
+            run();
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

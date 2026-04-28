@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.log
+.env
+credenciais/
+*.json
+token*.pickle
+.claude/
